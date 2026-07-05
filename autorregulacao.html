@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autorregulação da aprendizagem — Zimmerman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#F3F5F4;
+    --tinta:#1B2027;
+    --tinta-suave:#4A5158;
+    --linea:#D3D8D8;
+    --plan:#0E7C7B;  --plan-suave:#E3F1F0;
+    --ejec:#C97B0A;  --ejec-suave:#F8EEDD;
+    --refl:#6C4AB0;  --refl-suave:#EEE9F8;
+    --alerta:#B3362B;
+    --radio:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--papel);color:var(--tinta);
+    font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+    font-size:17px;line-height:1.55;
+  }
+  ::selection{background:var(--plan);color:#fff}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  button{font:inherit}
+
+  /* ================= Navegação de vistas ================= */
+  .barra{
+    position:sticky;top:0;z-index:20;
+    background:rgba(243,245,244,.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--linea);
+  }
+  .barra .wrap{
+    display:flex;align-items:center;gap:18px;
+    padding-top:10px;padding-bottom:10px;
+  }
+  .marca-app{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:700;font-size:14px;letter-spacing:-.01em;
+    margin-right:auto;
+  }
+  .marca-app span{color:var(--tinta-suave);font-weight:400}
+  .vista-btn{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:600;font-size:14px;
+    background:none;border:1px solid transparent;
+    border-radius:999px;padding:7px 16px;
+    color:var(--tinta-suave);cursor:pointer;
+    transition:all .15s;
+  }
+  .vista-btn:hover{color:var(--tinta)}
+  .vista-btn[aria-current="true"]{
+    background:var(--tinta);color:#fff;
+  }
+  .vista-btn:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+  @media (max-width:560px){
+    .marca-app{display:none}
+    .barra .wrap{justify-content:center}
+  }
+
+  .vista{display:none}
+  .vista.activa{display:block;animation:aparecer .25s ease}
+  @keyframes aparecer{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .vista.activa{animation:none}
+    *{transition:none!important;animation:none!important}
+  }
+
+  /* ================= VISTA 1 · O ciclo ================= */
+  header.hero{padding:44px 0 4px}
+  .kicker{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--tinta-suave);
+    display:flex;align-items:center;gap:10px;
+  }
+  .kicker::before{content:"";width:34px;height:2px;background:var(--tinta)}
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:700;
+    font-size:clamp(28px,4.2vw,46px);
+    line-height:1.08;margin:14px 0 12px;
+    letter-spacing:-.015em;max-width:22ch;
+  }
+  h1 .fase-p{color:var(--plan)} h1 .fase-e{color:var(--ejec)} h1 .fase-r{color:var(--refl)}
+  .bajada{max-width:62ch;color:var(--tinta-suave);font-size:17.5px}
+  .bajada strong{color:var(--tinta)}
+
+  .escena{
+    display:grid;grid-template-columns:minmax(300px,440px) 1fr;
+    gap:40px;align-items:start;padding:32px 0 20px;
+  }
+  @media (max-width:880px){.escena{grid-template-columns:1fr}}
+  .rueda-col{position:sticky;top:70px}
+  @media (max-width:880px){.rueda-col{position:static}}
+  svg#rueda{width:100%;height:auto;display:block}
+
+  .arco{cursor:pointer;transition:opacity .25s ease;opacity:.32}
+  .arco.activa{opacity:1}
+  .arco:focus{outline:none}
+  .arco:focus-visible circle.halo{stroke:var(--tinta);stroke-width:2;opacity:1}
+  .arco-hit{fill:none;stroke:transparent;stroke-width:56;pointer-events:stroke}
+  .etq{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15.5px;fill:currentColor;pointer-events:none}
+  .etq-num{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:10.5px;letter-spacing:.08em;fill:var(--tinta-suave);pointer-events:none}
+  .centro-num{font-family:"Bricolage Grotesque",sans-serif;font-weight:300;font-size:52px}
+  .centro-nombre{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:17px}
+  .centro-hint{font-size:11.5px;fill:var(--tinta-suave)}
+  .flecha-ciclo{fill:var(--tinta-suave)}
+  .rueda-nota{margin-top:12px;font-size:13.5px;color:var(--tinta-suave);text-align:center}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  .orbita{transform-origin:260px 235px;animation:girar 24s linear infinite}
+  @media (prefers-reduced-motion:reduce){.orbita{display:none}}
+
+  .panel{
+    background:#fff;border:1px solid var(--linea);
+    border-radius:var(--radio);overflow:hidden;
+    box-shadow:0 1px 2px rgba(27,32,39,.05);
+  }
+  .panel-cab{padding:20px 26px 16px;border-bottom:1px solid var(--linea);border-top:5px solid var(--fase-color,var(--plan))}
+  .panel-cab .fase-tag{
+    font-family:"Bricolage Grotesque",sans-serif;font-size:12px;
+    letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+    color:var(--fase-color,var(--plan));
+  }
+  .panel-cab h2{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(22px,3vw,28px);font-weight:700;line-height:1.1;margin:4px 0 6px}
+  .panel-cab p{color:var(--tinta-suave);font-size:15px;max-width:58ch}
+  .subprocesos{
+    display:flex;flex-wrap:wrap;gap:8px;padding:12px 26px;
+    border-bottom:1px solid var(--linea);
+    background:var(--fase-suave,var(--plan-suave));
+  }
+  .subprocesos .rotulo{
+    width:100%;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--tinta-suave);font-family:"Bricolage Grotesque",sans-serif;
+  }
+  .chip{font-size:13.5px;background:#fff;border:1px solid var(--linea);border-radius:999px;padding:4px 12px;cursor:help}
+  .chip b{color:var(--fase-color)}
+  .tabs{display:flex;border-bottom:1px solid var(--linea)}
+  .tab{
+    flex:1;font-family:"Bricolage Grotesque",sans-serif;font-size:14px;font-weight:600;
+    padding:12px 8px;background:none;border:none;cursor:pointer;
+    color:var(--tinta-suave);border-bottom:3px solid transparent;
+    transition:color .15s,border-color .15s;
+  }
+  .tab:hover{color:var(--tinta)}
+  .tab[aria-selected="true"]{color:var(--fase-color,var(--plan));border-bottom-color:var(--fase-color,var(--plan))}
+  .tab:focus-visible{outline:2px solid var(--tinta);outline-offset:-2px}
+  .tab-cuerpo{padding:16px 26px 22px;min-height:260px}
+  .tab-cuerpo[hidden]{display:none}
+  .item{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:11px 0;border-bottom:1px dashed var(--linea)}
+  .item:last-child{border-bottom:none}
+  .item .marca{
+    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    font-size:14px;background:var(--fase-suave,var(--plan-suave));
+    color:var(--fase-color,var(--plan));font-weight:700;
+  }
+  .item.dif .marca{background:#F9E8E6;color:var(--alerta)}
+  .item h4{font-size:15.5px;margin-bottom:2px}
+  .item p{font-size:14.5px;color:var(--tinta-suave)}
+  .puente{
+    margin-top:14px;padding:11px 16px;font-size:14.5px;
+    border-left:4px solid var(--fase-color,var(--plan));
+    background:var(--fase-suave,var(--plan-suave));
+    border-radius:0 10px 10px 0;
+  }
+  .puente b{font-family:"Bricolage Grotesque",sans-serif}
+
+  .contraste{padding:36px 0 8px}
+  .contraste h3{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(21px,2.6vw,26px);margin-bottom:6px;letter-spacing:-.01em}
+  .contraste > .wrap > p{color:var(--tinta-suave);max-width:66ch;margin-bottom:18px}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:720px){.duo{grid-template-columns:1fr}}
+  .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:20px 24px}
+  .tarjeta.pro{border-top:5px solid var(--plan)}
+  .tarjeta.rea{border-top:5px solid var(--alerta)}
+  .tarjeta h4{font-family:"Bricolage Grotesque",sans-serif;font-size:17px;margin-bottom:8px}
+  .tarjeta.pro h4{color:var(--plan)} .tarjeta.rea h4{color:var(--alerta)}
+  .tarjeta ul{list-style:none}
+  .tarjeta li{padding:6px 0 6px 24px;position:relative;font-size:15px;border-bottom:1px dashed var(--linea)}
+  .tarjeta li:last-child{border-bottom:none}
+  .tarjeta.pro li::before{content:"↻";position:absolute;left:0;color:var(--plan);font-weight:700}
+  .tarjeta.rea li::before{content:"✕";position:absolute;left:0;color:var(--alerta);font-weight:700}
+
+  .cta-caja{
+    margin:36px 0 48px;
+    background:var(--tinta);color:#fff;
+    border-radius:var(--radio);
+    padding:26px 28px;
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .cta-caja p{flex:1;min-width:260px;font-size:16px;color:#D8DCDE}
+  .cta-caja p b{color:#fff;font-family:"Bricolage Grotesque",sans-serif}
+  .btn-caja{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;
+    background:#fff;color:var(--tinta);border:none;border-radius:999px;
+    padding:12px 22px;cursor:pointer;white-space:nowrap;
+  }
+  .btn-caja:hover{transform:translateY(-1px)}
+  .btn-caja:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+  /* ================= VISTA 2 · Caixa de ferramentas ================= */
+  .caja-cab{padding:34px 0 20px}
+  .caja-cab h1{max-width:none;font-size:clamp(26px,3.6vw,40px)}
+  .caja-cab .bajada{font-size:16.5px}
+
+  .maestro{
+    display:grid;grid-template-columns:280px 1fr;
+    gap:26px;align-items:start;padding-bottom:56px;
+  }
+  @media (max-width:860px){.maestro{grid-template-columns:1fr;gap:14px}}
+
+  .menu-htas{position:sticky;top:70px;display:grid;gap:8px}
+  @media (max-width:860px){
+    .menu-htas{
+      position:static;grid-auto-flow:column;grid-auto-columns:max-content;
+      overflow-x:auto;padding-bottom:6px;
+    }
+  }
+  .hta-btn{
+    display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;
+    text-align:left;background:#fff;border:1px solid var(--linea);
+    border-radius:12px;padding:11px 13px;cursor:pointer;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .hta-btn:hover{border-color:var(--tinta-suave)}
+  .hta-btn:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+  .hta-btn[aria-current="true"]{
+    border-color:var(--h-color);
+    box-shadow:inset 3px 0 0 var(--h-color), 0 2px 8px rgba(27,32,39,.06);
+  }
+  .hta-ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--h-suave)}
+  .hta-btn .t{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px;line-height:1.15}
+  .hta-btn .s{font-size:12px;color:var(--tinta-suave);margin-top:1px}
+  @media (max-width:860px){
+    .hta-btn{grid-template-columns:auto;padding:9px 14px}
+    .hta-ico,.hta-btn .s{display:none}
+  }
+
+  .hta-panel{
+    background:#fff;border:1px solid var(--linea);
+    border-radius:var(--radio);overflow:hidden;
+  }
+  .hta-cab{
+    padding:22px 28px 18px;
+    border-top:5px solid var(--h-color,var(--plan));
+    border-bottom:1px solid var(--linea);
+  }
+  .hta-cab .mini{
+    font-family:"Bricolage Grotesque",sans-serif;font-size:11.5px;font-weight:700;
+    letter-spacing:.13em;text-transform:uppercase;color:var(--h-color);
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .fase-dots{display:inline-flex;gap:4px}
+  .fase-dots i{width:8px;height:8px;border-radius:50%}
+  .d-plan{background:var(--plan)} .d-ejec{background:var(--ejec)} .d-refl{background:var(--refl)}
+  .hta-cab h2{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(21px,2.8vw,27px);margin:5px 0 4px;letter-spacing:-.01em}
+  .hta-cab .paraque{color:var(--tinta-suave);font-size:15px;max-width:64ch}
+  .hta-cab .paraque b{color:var(--tinta)}
+
+  .pasos{padding:8px 28px 10px}
+  .paso-acc{
+    display:grid;grid-template-columns:34px 1fr;gap:16px;
+    padding:16px 0;border-bottom:1px solid var(--linea);
+  }
+  .paso-acc:last-child{border-bottom:none}
+  .paso-acc .n{
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;
+    background:var(--h-suave);color:var(--h-color);
+  }
+  .paso-acc h5{font-size:16px;font-weight:700;margin-bottom:6px}
+  ul.hacer{list-style:none;display:grid;gap:5px;margin-bottom:4px}
+  ul.hacer li{
+    font-size:14.5px;padding-left:20px;position:relative;color:var(--tinta);
+  }
+  ul.hacer li::before{
+    content:"→";position:absolute;left:0;color:var(--h-color);font-weight:700;
+  }
+  .porque{
+    font-size:13px;color:var(--tinta-suave);margin-top:5px;
+  }
+  .porque::before{
+    content:"por que · ";
+    font-family:"Bricolage Grotesque",sans-serif;font-size:10.5px;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--h-color);
+  }
+  .frase{
+    margin-top:9px;padding:9px 13px;border-radius:9px;
+    background:var(--h-suave);font-size:13.5px;
+  }
+  .frase::before{
+    content:"diga assim — ";
+    font-family:"Bricolage Grotesque",sans-serif;font-size:10.5px;font-weight:700;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--h-color);
+  }
+
+  .hta-pie{
+    display:flex;justify-content:space-between;gap:12px;align-items:center;
+    padding:14px 28px;border-top:1px solid var(--linea);background:#FAFBFA;
+  }
+  .hta-pie button{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:14px;
+    background:none;border:1px solid var(--linea);border-radius:999px;
+    padding:8px 16px;cursor:pointer;color:var(--tinta);
+  }
+  .hta-pie button:hover{border-color:var(--tinta)}
+  .hta-pie button:disabled{opacity:.35;cursor:default}
+  .hta-pie .pos{font-size:12.5px;color:var(--tinta-suave)}
+
+  footer{border-top:1px solid var(--linea);padding:18px 0 36px;font-size:13px;color:var(--tinta-suave)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<nav class="barra" aria-label="Vistas">
+  <div class="wrap">
+    <span class="marca-app">Autorregulação da aprendizagem <span>· Zimmerman</span></span>
+    <button class="vista-btn" data-vista="ciclo" aria-current="true">O ciclo</button>
+    <button class="vista-btn" data-vista="caja" aria-current="false">Caixa de ferramentas</button>
+  </div>
+</nav>
+
+<!-- ============ VISTA 1 · O CICLO ============ -->
+<main id="vista-ciclo" class="vista activa">
+  <header class="hero wrap">
+    <div class="kicker">Modelo cíclico de B. J. Zimmerman</div>
+    <h1>Ninguém aprende a estudar de uma vez: a gente <span class="fase-p">planeja</span>, <span class="fase-e">age</span>, <span class="fase-r">reflete</span> — e recomeça.</h1>
+    <p class="bajada">A autorregulação não é um traço de personalidade: é um <strong>ciclo de três fases</strong> que se percorre várias vezes, em que cada fase alimenta a seguinte. Explore cada fase para ver seus subprocessos, melhores práticas, processos mentais e onde o ciclo costuma quebrar.</p>
+  </header>
+
+  <section class="escena wrap" aria-label="Ciclo interativo">
+    <div class="rueda-col">
+      <svg id="rueda" viewBox="0 0 520 470" role="group" aria-label="Diagrama do ciclo: Planejamento, Execução, Autorreflexão"></svg>
+      <p class="rueda-nota">Toque em uma fase para explorá-la. O ciclo gira em sentido horário: cada autorreflexão alimenta o próximo planejamento.</p>
+    </div>
+    <div class="panel" id="panel">
+      <div class="panel-cab">
+        <div class="fase-tag" id="p-tag"></div>
+        <h2 id="p-titulo"></h2>
+        <p id="p-def"></p>
+      </div>
+      <div class="subprocesos" id="p-sub"></div>
+      <div class="tabs" role="tablist" aria-label="Conteúdo da fase">
+        <button class="tab" role="tab" id="tab-pr" aria-controls="cuerpo-pr" aria-selected="true">Melhores práticas</button>
+        <button class="tab" role="tab" id="tab-pm" aria-controls="cuerpo-pm" aria-selected="false">Processos mentais</button>
+        <button class="tab" role="tab" id="tab-df" aria-controls="cuerpo-df" aria-selected="false">Dificuldades comuns</button>
+      </div>
+      <div class="tab-cuerpo" id="cuerpo-pr" role="tabpanel" aria-labelledby="tab-pr"></div>
+      <div class="tab-cuerpo" id="cuerpo-pm" role="tabpanel" aria-labelledby="tab-pm" hidden></div>
+      <div class="tab-cuerpo" id="cuerpo-df" role="tabpanel" aria-labelledby="tab-df" hidden></div>
+    </div>
+  </section>
+
+  <section class="contraste">
+    <div class="wrap">
+      <h3>Duas maneiras de percorrer o mesmo ciclo</h3>
+      <p>Zimmerman distingue entre aprendizes <strong>proativos</strong>, que entram no ciclo pelo planejamento, e aprendizes <strong>reativos</strong>, que pulam essa etapa e só reagem aos resultados. Ambos "estudam" — mas seus ciclos produzem aprendizagens bem diferentes.</p>
+      <div class="duo">
+        <div class="tarjeta pro">
+          <h4>Aprendiz proativo</h4>
+          <ul>
+            <li>Define metas específicas e escolhe estratégias antes de começar</li>
+            <li>Monitora seu processo com registros, não com sensações</li>
+            <li>Avalia-se contra seus próprios critérios e metas</li>
+            <li>Atribui os resultados à estratégia usada — algo que pode mudar</li>
+            <li>Cada reflexão ajusta o plano da rodada seguinte</li>
+          </ul>
+        </div>
+        <div class="tarjeta rea">
+          <h4>Aprendiz reativo</h4>
+          <ul>
+            <li>Começa sem metas claras nem plano estratégico</li>
+            <li>Confia na sensação de fluência ("isso eu já sei")</li>
+            <li>Avalia-se comparando-se com os outros</li>
+            <li>Atribui os resultados a uma habilidade fixa ("não sou bom nisso")</li>
+            <li>O resultado gera emoção, mas não muda nada no plano</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cta-caja">
+        <p><b>E como se ensina isso?</b> A caixa de ferramentas reúne 6 linhas de intervenção com passos concretos para a sala de aula: planejamento, estudo baseado em evidências, autorrecompensa, autoeficácia, atribuição causal e metacognição.</p>
+        <button class="btn-caja" data-vista="caja">Abrir a caixa de ferramentas →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ VISTA 2 · CAIXA DE FERRAMENTAS ============ -->
+<main id="vista-caja" class="vista">
+  <header class="caja-cab wrap">
+    <div class="kicker">Intervenção docente · O que fazer, passo a passo</div>
+    <h1>Caixa de ferramentas para ensinar a se autorregular</h1>
+    <p class="bajada">Seis linhas de intervenção, cada uma com ações concretas: o que fazer, como dizer e por que funciona. Os pontos coloridos <span class="fase-dots" style="vertical-align:1px"><i class="d-plan"></i><i class="d-ejec"></i><i class="d-refl"></i></span> indicam a fase do ciclo em que cada ferramenta atua.</p>
+  </header>
+
+  <div class="maestro wrap">
+    <nav class="menu-htas" id="menu-htas" aria-label="Ferramentas"></nav>
+    <article class="hta-panel" id="hta-panel" aria-live="polite">
+      <div class="hta-cab">
+        <div class="mini"><span id="h-mini"></span><span class="fase-dots" id="h-dots"></span></div>
+        <h2 id="h-titulo"></h2>
+        <p class="paraque" id="h-paraque"></p>
+      </div>
+      <div class="pasos" id="h-pasos"></div>
+      <div class="hta-pie">
+        <button id="h-prev">← Anterior</button>
+        <span class="pos" id="h-pos"></span>
+        <button id="h-next">Próxima →</button>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Baseado em Zimmerman (2000, 2002) e Zimmerman &amp; Moylan (2009); Bandura (1997); Weiner (1985); Dunlosky et&nbsp;al. (2013); Panadero (2017).</span>
+    <span>Material didático interativo · Cognição e aprendizagem</span>
+  </div>
+</footer>
+
+<script>
+/* =============================================================
+   DADOS · VISTA 1: fases do ciclo
+============================================================= */
+const FASES = [
+  {
+    num:"1", nombre:"Planejamento", ingles:"Forethought", hex:"#0E7C7B", suave:"var(--plan-suave)",
+    def:"Tudo o que acontece antes de agir: analisar a tarefa, definir metas, escolher estratégias e mobilizar as crenças que vão sustentar o esforço. É a fase que distingue o aprendiz proativo do reativo.",
+    sub:[
+      ["Análise da tarefa","O que exatamente está sendo pedido e com qual estratégia vou abordá-lo?"],
+      ["Estabelecimento de metas","Resultados específicos, próximos e hierarquizados"],
+      ["Planejamento estratégico","Métodos apropriados para a tarefa e o contexto"],
+      ["Autoeficácia","Crença na própria capacidade de executar o que foi planejado"],
+      ["Expectativas de resultado","Consequências que se antecipam do desempenho"],
+      ["Interesse e valor da tarefa","Por que essa tarefa importa além da nota"],
+      ["Orientação a metas","Dominar vs. render ou evitar o fracasso"]
+    ],
+    practicas:[
+      ["🎯","Metas específicas, próximas e hierárquicas","Substituir \"estudar mais\" por \"resolver 10 exercícios até quinta-feira\". As metas próximas geram retroalimentação frequente; as hierárquicas conectam a sessão de hoje com o objetivo do semestre."],
+      ["🧩","Decompor a tarefa antes de começar","Analisar o que a tarefa realmente exige (memorizar? aplicar? argumentar?) e escolher a estratégia de acordo com essa exigência, não com o hábito."],
+      ["🗺️","Escolher a estratégia com antecedência","Decidir explicitamente o método evita improvisar sob pressão e permite avaliá-lo depois."],
+      ["📏","Calibrar a autoeficácia com evidência","Basear a expectativa em desempenhos prévios comparáveis. A autoeficácia realista prediz persistência; a ilusória, abandono no primeiro obstáculo."],
+      ["💡","Conectar a tarefa com um valor próprio","Formular em uma frase por que essa tarefa importa para as próprias metas. O valor sustenta o esforço quando o interesse situacional se esgota."]
+    ],
+    mentales:[
+      ["🔮","Metacognição prospectiva","Estimar dificuldade, tempo e conhecimentos disponíveis antes de agir: a base do julgamento de aprendizagem que depois será posto à prova."],
+      ["📚","Ativação de conhecimentos prévios","Representar a tarefa exige recuperar o que já se sabe; essa recuperação determina o quanto o novo conteúdo vai se integrar."],
+      ["🧠","Memória de trabalho","Manter simultaneamente a meta, as restrições e as opções estratégicas enquanto se decide o plano."],
+      ["🔥","Motivação como expectativa × valor","Esforçar-se resulta de acreditar que se é capaz (autoeficácia) e de que vale a pena (valor). Sem um dos dois, o plano não se executa."]
+    ],
+    dificultades:[
+      ["Metas vagas ou só de resultado","\"Passar na disciplina\" não orienta nenhuma sessão concreta. Sem metas de processo, o monitoramento não tem com o que se comparar."],
+      ["Falácia do planejamento","Subestimar tempo e dificuldade. O plano otimista desmorona no primeiro imprevisto e arrasta a motivação junto."],
+      ["Excesso de confiança (ou o oposto)","A familiaridade superficial leva a planejar de menos; a baixa autoeficácia crônica, a não planejar de jeito nenhum."],
+      ["Pular a fase inteira","Abrir o caderno e \"começar a estudar\" sem metas nem estratégia: o padrão reativo. As fases seguintes herdam o defeito."],
+      ["Orientação a evitar o fracasso","Quando a meta implícita é não passar vergonha, escolhem-se tarefas fáceis, evita-se pedir ajuda e o erro vira ameaça."]
+    ],
+    puente:"→ Um plano com metas mensuráveis transforma a Execução em um experimento: agora há algo concreto para monitorar."
+  },
+  {
+    num:"2", nombre:"Execução", ingles:"Performance", hex:"#C97B0A", suave:"var(--ejec-suave)",
+    def:"A fase do fazer: enquanto estuda ou resolve, o aprendiz mobiliza estratégias de autocontrole e, ao mesmo tempo, se observa. Sem autobservação, a reflexão posterior vai trabalhar com dados falsos.",
+    sub:[
+      ["Autocontrole","Estratégias para direcionar a ação e protegê-la de interferências"],
+      ["Estratégias de tarefa","Recuperação, autoexplicação, resolução por partes"],
+      ["Autoinstrução","Falar consigo mesmo para guiar os passos"],
+      ["Gestão do tempo","Blocos, pausas e prioridades durante a sessão"],
+      ["Estruturação do ambiente","Modificar o entorno para reduzir distrações"],
+      ["Busca de ajuda","Orientação instrumental quando a estratégia se esgota"],
+      ["Autobservação","Monitoramento metacognitivo + autorregistro do desempenho"]
+    ],
+    practicas:[
+      ["🔁","Prática de recuperação, não releitura","Fechar o material e tentar reproduzi-lo ou aplicá-lo. Recuperar é o que consolida — e gera evidência honesta do que realmente se sabe."],
+      ["🗣️","Autoexplicação","Explicar em voz alta por que cada passo funciona. Expõe as lacunas que a leitura fluente esconde."],
+      ["📋","Autorregistro: dados, não sensações","Anotar tempo real, erros e tipo de erro. É a matéria-prima da autorreflexão; sem ele, a fase 3 opera sobre impressões."],
+      ["🚪","Estruturar o ambiente antes da força de vontade","Celular em outro cômodo, uma única aba, sessão com início e fim. É mais eficaz redesenhar o ambiente do que resistir em tempo real."],
+      ["🤝","Ajuda instrumental, não executiva","Pedir pistas, critérios ou exemplos — não a solução pronta. Bem orientada, a busca de ajuda é autorregulação, não seu fracasso."],
+      ["⏱️","Blocos com pausas programadas","Sessões delimitadas com descansos breves protegem a atenção e criam pontos naturais de monitoramento."]
+    ],
+    mentales:[
+      ["🎛️","Atenção executiva e controle inibitório","Sustentar o foco e suprimir respostas automáticas. É um recurso limitado: por isso convém descarregá-lo no ambiente."],
+      ["📡","Monitoramento metacognitivo em tempo real","Julgamentos contínuos sobre a própria compreensão. Sua precisão depende dos sinais: a fluência engana; a tentativa de recuperação informa."],
+      ["⚖️","Gestão da carga cognitiva","A memória de trabalho satura rápido: decompor, externalizar por escrito e automatizar sub-habilidades libera capacidade."],
+      ["🔗","Codificação e elaboração","Processar o significado e gerar conexões produz marcas mais recuperáveis do que a exposição passiva."]
+    ],
+    dificultades:[
+      ["Ilusões de fluência","Reler e grifar produzem sensação de domínio sem produzir aprendizagem. A familiaridade infla o \"já sei isso\"."],
+      ["Multitarefa e ambiente hostil","Cada interrupção cobra um custo de reengajamento: a sessão parece de duas horas, mas contém quarenta minutos efetivos."],
+      ["Procrastinação durante a sessão","Adiar o difícil ocupando-se do periférico. Costuma ser regulação emocional disfarçada de trabalho."],
+      ["Ajuda executiva","Pedir que outra pessoa resolva — ou terceirizar tudo para uma IA — produz a resposta sem produzir o aprendizado."],
+      ["Não registrar nada","Sem autorregistro, a reflexão vai depender da memória e do humor: os dois juízes menos confiáveis."]
+    ],
+    puente:"→ O autorregistro dessa fase é a evidência com que a Autorreflexão vai poder julgar sem autoengano."
+  },
+  {
+    num:"3", nombre:"Autorreflexão", ingles:"Self-reflection", hex:"#6C4AB0", suave:"var(--refl-suave)",
+    def:"Depois de agir, o aprendiz se julga e reage a esse julgamento. É aqui que se decide se o erro vira informação para o próximo plano — ou razão para desistir. É a fase que fecha (ou quebra) o ciclo.",
+    sub:[
+      ["Autojulgamento","Avaliar o desempenho e explicar suas causas"],
+      ["Autoavaliação","Comparar com critérios, metas próprias ou desempenhos anteriores"],
+      ["Atribuição causal","Estratégia, esforço, habilidade, sorte?"],
+      ["Autorreação","Resposta afetiva e comportamental ao próprio julgamento"],
+      ["Autossatisfação / afeto","Emoções que aumentam ou reduzem a motivação futura"],
+      ["Inferências adaptativas","Conclusões que ajustam estratégias para a próxima rodada"],
+      ["Inferências defensivas","Evitação, desvalorização ou autossabotagem protetora"]
+    ],
+    practicas:[
+      ["📐","Avaliar contra critérios, não contra colegas","Comparar com as metas do planejamento e o desempenho próprio anterior. A comparação social informa pouco e desmotiva muito."],
+      ["🔧","Atribuir à estratégia antes que à habilidade","\"A estratégia não funcionou para esse tipo de problema\" é controlável e acionável; \"não sirvo para isso\" encerra o ciclo."],
+      ["📝","Formular uma inferência adaptativa concreta","Fechar cada reflexão com uma decisão escrita: o que manter, o que mudar, qual meta ajustar. Uma reflexão que não modifica o plano é só um desabafo."],
+      ["🧪","Tratar o erro como dado","Classificar os erros (conceito? procedimento? atenção?) transforma o fracasso em diagnóstico."],
+      ["🌡️","Regular o afeto antes de julgar","Reconhecer a frustração, dar a ela um tempo limitado, e só então revisar o registro. Julgar-se no calor do momento distorce as atribuições."]
+    ],
+    mentales:[
+      ["🎞️","Memória episódica e reconstrução","Lembrar o próprio desempenho é reconstruí-lo — com vieses de recência e de humor. Por isso o autorregistro vale mais do que a lembrança."],
+      ["🧭","Atribuição causal","Suas dimensões (interno/externo, estável/instável, controlável/incontrolável) predizem a emoção e o comportamento futuro melhor do que o próprio resultado."],
+      ["💜","Regulação emocional","Administrar frustração, vergonha ou euforia para que informem sem governar. A reavaliação cognitiva supera a supressão."],
+      ["📊","Comparação com padrões","Todo julgamento precisa de um parâmetro: critério, progresso próprio ou norma social. Qual se escolhe muda o significado do mesmo resultado."]
+    ],
+    dificultades:[
+      ["Atribuição a habilidade fixa","\"Não sou bom nisso\" transforma um resultado pontual em identidade — e torna inútil qualquer mudança de estratégia."],
+      ["Reações defensivas","Desvalorizar a tarefa, evitar a disciplina ou se autossabotar protegem a autoestima ao custo da aprendizagem."],
+      ["Autoavaliação sem critérios","Julgar-se pela sensação ou pela nota do colega. Sem os critérios da fase 1, o julgamento é ruído."],
+      ["Ruminar em vez de analisar","Repetir mentalmente o fracasso sem classificá-lo nem decidir nada. Parece reflexão, mas produz ansiedade, não inferências."],
+      ["Não fechar o ciclo","Refletir, concluir... e planejar a próxima sessão exatamente igual. Se a inferência não chega ao plano seguinte, o ciclo foi decorativo."]
+    ],
+    puente:"→ As inferências adaptativas viram as metas e estratégias do próximo Planejamento: o ciclo volta a girar."
+  }
+];
+
+/* =============================================================
+   DADOS · VISTA 2: ferramentas (formato acionável)
+   accion = [título imperativo, [passos concretos], porquê, frase|null]
+============================================================= */
+const HTAS = [
+  {
+    id:"planificar", ico:"🗺️", nombre:"Ensinar a planejar",
+    corto:"Planos observáveis e corrigíveis",
+    color:"#0E7C7B", suave:"var(--plan-suave)", dots:["plan"],
+    paraque:"Transformar o <b>\"vai lá e estuda\"</b> em um plano visível que pode ser revisado, corrigido e aprimorado — a porta de entrada do ciclo proativo.",
+    acciones:[
+      ["Modele um plano em voz alta",
+        ["Escolha uma tarefa real da sua disciplina e resolva-a na frente dos alunos verbalizando cada decisão: \"o que estão pedindo? → quanto tempo eu estimo? → que estratégia eu escolho? → como vou verificar se consegui?\"",
+         "Faça isso em 5 minutos no início da aula, 2 a 3 vezes por mês.",
+         "Depois da terceira vez, peça a um aluno que modele o seu."],
+        "O iniciante vê o processo completo de um especialista sem ainda ter que executá-lo — um exemplo resolvido de planejamento.",
+        "Vou pensar em voz alta como eu abordaria essa tarefa. Prestem atenção nas perguntas que eu me faço, não na resposta."],
+      ["Exija uma meta de uma linha antes de cada trabalho",
+        ["Entregue o formato fixo: O QUÊ vou fazer + QUANTO + QUANDO + COMO vou comprovar que consegui.",
+         "Peça essa linha escrita no início de cada tarefa ou sessão de estudo; revise só se está completa, não corrija em detalhe.",
+         "Depois de um mês, retire o formato impresso e deixe só o lembrete verbal."],
+        "O modelo descarrega a memória de trabalho enquanto o esquema de \"meta bem formulada\" ainda não está automatizado — e se retira quando já está.",
+        "Antes de começar, uma linha: o que vocês vão conseguir hoje, com qual estratégia, e como vão comprovar que conseguiram."],
+      ["Faça-os escrever um \"se… então…\"",
+        ["Peça para ancorar o plano a um sinal concreto do dia: \"SE eu terminar de almoçar na terça, ENTÃO resolvo os três primeiros exercícios\".",
+         "Verifique que o \"se\" seja um evento observável (não \"se eu tiver vontade\").",
+         "Na aula seguinte, pergunte quantos se ativaram com o sinal deles — e ajustem os sinais que falharam."],
+        "Delegar o início da ação a um gatilho ambiental elimina a renegociação interna no momento crítico — o ponto exato onde mora a procrastinação.",
+        null],
+      ["Comece com planos de uma única sessão",
+        ["Nas primeiras semanas, peça só planos de 40 minutos — nunca planos semestrais.",
+         "Feche cada sessão comparando plano vs. o que de fato foi feito (2 minutos).",
+         "Amplie o horizonte (semana, unidade) só quando o ciclo curto já estiver funcionando."],
+        "Os ciclos curtos dão retroalimentação rápida e ajustável: aprende-se a planejar planejando pouco, muitas vezes.",
+        null]
+    ]
+  },
+  {
+    id:"estudio", ico:"🔬", nombre:"Estudo baseado em evidências",
+    corto:"As 4 estratégias que funcionam",
+    color:"#C97B0A", suave:"var(--ejec-suave)", dots:["ejec"],
+    paraque:"Instalar as quatro estratégias com melhor respaldo empírico — e <b>desinstalar</b> as duas que só produzem sensação de domínio.",
+    acciones:[
+      ["Transforme a revisão em recuperação",
+        ["Termine cada aula com 3 perguntas sem consulta (papel ou lousa), sobre a aula de hoje e a anterior.",
+         "Ensine a rotina pessoal: ler → fechar → escrever tudo o que lembro → verificar contra a fonte → marcar o que faltou.",
+         "Substitua o \"revisem para a prova\" por \"façam a prova antes da prova\"."],
+        "Recuperar fortalece a memória mais do que se reexpor ao conteúdo — e de quebra calibra o julgamento sobre o que realmente se sabe.",
+        "Fechem o caderno. Escrevam tudo o que lembram. O que não saiu, é isso que precisa ser estudado — não o que já saiu."],
+      ["Imponha o espaçamento pelo calendário, não pelo discurso",
+        ["Programe 3 encontros com cada conteúdo: ao vê-lo, uma semana depois, três semanas depois (tarefa curta, quiz de entrada, pergunta cumulativa).",
+         "Faça cada prova cumulativa em 30%: se o conteúdo sempre volta, espaçar deixa de ser opcional.",
+         "Para o estudo pessoal: a regra \"mesmo total de horas, distribuído em 3 dias\"."],
+        "O esquecimento parcial obriga a reconstruir ativamente a cada reencontro; essa dificuldade desejável é o que produz retenção duradoura.",
+        null],
+      ["Misture os tipos de exercícios nas listas",
+        ["Monte as listas intercalando tipos (A-B-C-A-C-B) em vez de blocos puros (AAA-BBB).",
+         "Peça como primeiro passo de cada exercício identificar QUE tipo é e QUAL estratégia corresponde — antes de resolver.",
+         "Avise que vai parecer mais difícil do que o bloco: essa dificuldade é o sinal de que está funcionando."],
+        "O intercalamento treina a discriminação entre problemas — a habilidade que as provas realmente avaliam e que o bloco puro nunca exercita.",
+        null],
+      ["Instale a pergunta \"por quê?\" como hábito",
+        ["Ao estudar um texto: cada seção se fecha respondendo por escrito \"por que isso é assim?\" e \"como se conecta com o que eu já sei?\".",
+         "Nas aulas: peça para explicar um conceito \"para um colega de outro curso\" em 60 segundos.",
+         "Norma simples: se eu não consigo explicar com minhas palavras, ainda não sei."],
+        "A elaboração gera conexões com o conhecimento prévio: mais rotas de acesso à lembrança e compreensão mais profunda.",
+        null],
+      ["Desmonte a releitura com um experimento em sala",
+        ["Divida a turma: metade relê um texto por 10 minutos, metade faz recuperação do mesmo texto. Prova curta dois dias depois.",
+         "Mostre os resultados e nomeie o fenômeno: ilusão de fluência — reler parece melhor e rende pior.",
+         "Realoque (não proíba) a releitura e o grifo: servem para o primeiro contato, não para consolidar."],
+        "A ilusão de fluência não se desfaz com argumentos, mas com dados próprios: o experimento produz a evidência em primeira pessoa.",
+        "Parecer fácil não significa que está funcionando. As estratégias que funcionam parecem mais difíceis — é por isso que funcionam."]
+    ]
+  },
+  {
+    id:"recompensa", ico:"🎁", nombre:"Autorrecompensa e tempo",
+    corto:"Motivação que não depende de você",
+    color:"#C97B0A", suave:"var(--ejec-suave)", dots:["plan","ejec"],
+    paraque:"Transferir o controle motivacional do professor para o aluno: <b>autoconsequências</b> pactuadas e uma estrutura temporal que sustenta o esforço sozinha.",
+    acciones:[
+      ["Faça assinar um contrato de sessão",
+        ["Formato de 3 linhas que o aluno preenche antes de estudar: O QUE vou completar / O QUE eu me dou se completar / a recompensa só vale se a condição foi cumprida.",
+         "Regra de ouro: a recompensa se define ANTES de começar, nunca durante.",
+         "Se não foi cumprido: nada demais — ajusta-se o plano de amanhã (meta menor ou sinal diferente), sem castigo."],
+        "Vincular consequências ao próprio desempenho é um subprocesso explícito do modelo de Zimmerman: a motivação deixa de depender do ambiente externo.",
+        "O prêmio não é por estudar muito: é por cumprir exatamente o que você mesmo combinou com você mesmo."],
+      ["Ordene a sessão com o Princípio de Premack: o gostoso paga o chato",
+        ["Peça para listar as atividades da sessão e ordená-las: a evitada primeiro, a preferida depois.",
+         "A atividade agradável (revisão fácil, vídeo, descanso mais longo) fica condicionada a terminar a difícil.",
+         "Proíba a ordem inversa: \"entrar no clima com o fácil\" costuma ser procrastinação disfarçada."],
+        "O comportamento de alta frequência reforça naturalmente o de baixa frequência — sem prêmios externos nem força de vontade heroica.",
+        null],
+      ["Ensine o bloco com fechamento visível",
+        ["Blocos de 25 a 40 minutos, cada um com UM mini-objetivo escrito no início.",
+         "Ao soar o fim do bloco: marcar cumprido/não cumprido e responder em uma palavra \"estou indo onde planejei?\".",
+         "A pausa é obrigatória e curta (5 min, longe da tela de estudo)."],
+        "O fim do bloco transforma a passagem do tempo em um ponto de monitoramento em vez de uma ameaça difusa — e protege a atenção sustentada.",
+        null],
+      ["Torne o progresso visível",
+        ["Cada aluno escolhe UM registro físico: sequência de dias, barra que se preenche, lista que se risca.",
+         "Precisa ficar à vista do aluno (mesa, caderno, porta) — não em um aplicativo enterrado.",
+         "Revise o registro (não o conteúdo) uma vez por semana nos primeiros dois meses: existe? está em dia?"],
+        "O progresso percebido é em si um reforçador — e produz exatamente o dado de autorregistro que a fase de autorreflexão vai precisar.",
+        null],
+      ["Premie o processo, nunca só a nota",
+        ["A autoconsequência se ganha por cumprir o plano (sessões feitas, exercícios completos, registro em dia), não pela nota.",
+         "Na sua própria avaliação, reserve um percentual pequeno para evidência de processo (plano + registro + reflexão).",
+         "Explicite a lógica para os alunos: a nota depende de muitos fatores; o processo, só deles."],
+        "Premiar o controlável protege a motivação quando o resultado demora — e treina, de quebra, a atribuição a fatores próprios e modificáveis.",
+        null]
+    ]
+  },
+  {
+    id:"autoeficacia", ico:"💪", nombre:"Autoconceito e autoeficácia",
+    corto:"Construir a crença de capacidade",
+    color:"#0E7C7B", suave:"var(--plan-suave)", dots:["plan","refl"],
+    paraque:"Reconstruir a crença de capacidade usando as <b>quatro fontes de Bandura</b> — intervindo sempre no específico, nunca discutindo a identidade.",
+    acciones:[
+      ["Ataque o específico, não a identidade",
+        ["Quando ouvir \"sou ruim em X\" (autoconceito, global), traduza em voz alta para o específico: \"que parte exata de X? equações? problemas com enunciado?\".",
+         "Desenhe a intervenção sobre essa sub-habilidade pontual, não sobre a crença global.",
+         "Não discuta o \"sou ruim\": acumule evidência específica contrária e deixe a crença global se corroer sozinha."],
+        "O autoconceito é global e estável; a autoeficácia é específica e modificável. O específico se muda com experiências reais; o global só se discute — e discutir identidades raramente as muda.",
+        "Não me diga que você é ruim em matemática. Me diga qual exercício exato não saiu — isso sim a gente consegue trabalhar."],
+      ["Garanta um sucesso precoce e atribuível (fonte 1: domínio)",
+        ["Sequencie a primeira tarefa do tema para que o sucesso seja provável: dificuldade ao alcance, apoio disponível, tempo suficiente.",
+         "Assegure-se de que a conquista seja atribuível ao trabalho do aluno (não a você ter feito por ele).",
+         "Aumente a dificuldade em degraus pequenos e visíveis: que cada degrau se note."],
+        "O próprio desempenho é a fonte mais potente de autoeficácia: nenhuma palestra motivacional compete com a experiência de ter conseguido.",
+        null],
+      ["Mostre como alguém parecido resolveu (fonte 2: modelagem vicária)",
+        ["Use resoluções de alunos semelhantes — com os erros e correções incluídos — em vez do exemplo do especialista impecável.",
+         "Formatos: resolução comentada anônima de um colega, vídeo de um aluno do ano passado, tutoria entre pares de nível próximo.",
+         "Ao mostrá-la, destaque o processo de correção: \"aqui ele errou, aqui percebeu, aqui consertou\"."],
+        "\"Se alguém como eu conseguiu, eu consigo\" só funciona com modelos percebidos como semelhantes; o especialista perfeito pode até baixar a autoeficácia.",
+        null],
+      ["Elogie com evidência, não com ânimo (fonte 3: persuasão)",
+        ["Substitua o \"você consegue!\" por retroalimentação verificável: \"na última avaliação você resolveu bem esse mesmo tipo de problema — você tem a base para este aqui\".",
+         "Regra: todo elogio precisa poder apontar o dado que o sustenta.",
+         "Elimine o elogio inflado por tarefas fáceis: comunica baixas expectativas e desvaloriza seus elogios futuros."],
+        "A persuasão verbal funciona quando é crível e específica; a torcida genérica é percebida, é descontada e às vezes diz \"não espero muito de você\".",
+        null],
+      ["Ensine a ler o nervosismo como preparação (fonte 4: estados fisiológicos)",
+        ["Aula explícita de 10 minutos antes da primeira prova: coração acelerado e mãos frias = o corpo mobilizando recursos, não um sinal de incapacidade.",
+         "Dê a frase de reinterpretação e faça-os praticar: \"estou ativado, não incapacitado\".",
+         "Ensaie em avaliações de baixo risco antes das importantes."],
+        "O sinal corporal é ambíguo: interpretá-lo como preparação melhora o desempenho; interpretá-lo como ameaça o degrada. A leitura se ensina.",
+        "Esse coração acelerado é o seu corpo se preparando para render. Os atletas chamam isso de estar ativado; ninguém chama de estar incapacitado."],
+      ["Compare com o eu anterior, nunca com o colega",
+        ["Estruture seu feedback contra o desempenho prévio do mesmo aluno: portfólio, gráfico de progresso individual, \"sua versão de março\".",
+         "Elimine do seu discurso os rankings e as comparações públicas entre alunos.",
+         "Torne visível o progresso que a nota esconde: \"mesma nota da vez passada, mas essa prova era mais difícil — isso é avanço\"."],
+        "A comparação social prejudica o autoconceito de metade da turma por definição matemática; a comparação temporal sempre pode mostrar progresso real.",
+        null]
+    ]
+  },
+  {
+    id:"atribucion", ico:"💜", nombre:"Emoção e atribuição causal",
+    corto:"Que o erro informe sem machucar",
+    color:"#6C4AB0", suave:"var(--refl-suave)", dots:["refl"],
+    paraque:"Intervir no momento mais delicado do ciclo: como o aluno <b>explica para si mesmo</b> seus resultados e o que faz com a emoção que eles produzem.",
+    acciones:[
+      ["Redirecione cada explicação para a estratégia",
+        ["Quando um aluno explicar um fracasso pela habilidade (\"não tenho cabeça para isso\") ou pela sorte, repergunte sempre igual: \"que estratégia você usou? que outra estratégia se encaixava nesse problema?\".",
+         "Seja sistemático: a mesma repergunta, toda vez, até que façam isso sozinhos.",
+         "Diante do sucesso, mesma operação: \"o que você fez que funcionou?\" — que a conquista também tenha causa controlável."],
+        "As dimensões da atribuição (controlável? estável?) predizem o comportamento futuro melhor do que o próprio resultado: a mesma nota produz persistência ou desistência dependendo de como se explica.",
+        "Não estou perguntando se você é bom ou ruim nisso. Estou perguntando que estratégia você usou — porque essa sim dá para mudar."],
+      ["Coloque um \"porque\" em cada retroalimentação",
+        ["Inclua a causa no seu feedback cotidiano: \"isso saiu bem PORQUE você fez o diagrama antes de calcular\"; \"isso falhou PORQUE a estratégia não se encaixa aqui — não porque falte capacidade\".",
+         "Audite seu próprio discurso durante uma semana: a que causas você está atribuindo os resultados dos seus alunos?",
+         "Proíba-se de dizer \"você é muito inteligente\": atribua também os sucessos a estratégia e trabalho."],
+        "Os alunos aprendem a se explicar com o vocabulário causal que ouvem: o professor modela o estilo atribucional queira ou não — melhor fazer isso de propósito.",
+        null],
+      ["Nunca diga \"esforce-se mais\" a quem já se esforçou",
+        ["Antes de falar de esforço, verifique: houve horas reais investidas? (o registro da fase de execução te diz isso).",
+         "Se o esforço esteve presente e o resultado não: a conversa é 100% sobre estratégia — \"o trabalho esteve lá; o método é que precisa mudar\".",
+         "Ofereça a estratégia alternativa concreta no mesmo momento, não como tarefa em aberto."],
+        "Dizer \"esforce-se mais\" a quem deu o máximo comunica que o máximo dessa pessoa não basta — a conclusão mais nociva possível. Estratégia é a única causa controlável, específica e sempre substituível.",
+        "Seu esforço esteve lá — dá para ver no registro. O que vamos mudar é o método, porque esse não era o método para esse tipo de problema."],
+      ["Instale a rotina de análise de erros anônimos",
+        ["Depois de cada avaliação: projete 4 a 5 erros reais da turma, sem nomes.",
+         "A turma classifica cada um: erro de conceito, de procedimento, de leitura do enunciado, de atenção?",
+         "Para cada tipo, decidem juntos a estratégia que o corrige — e cada aluno marca em particular quais foram os seus."],
+        "Separar o erro da pessoa o transforma em objeto de análise compartilhado: baixa a ameaça ao autoconceito e treina a autoavaliação com critérios.",
+        null],
+      ["Imponha a pausa entre o resultado e o julgamento",
+        ["Ao entregar as notas, ninguém analisa no calor do momento: primeiro nomear a emoção (uma palavra escrita basta), depois um prazo definido (naquela tarde, no dia seguinte).",
+         "Só então se completa o roteiro pós-prova: que tipo de erro? / que estratégia usei e qual se encaixava? / que UMA coisa eu faço diferente?",
+         "O roteiro é entregue junto com a prova corrigida, sempre o mesmo."],
+        "Julgar-se no calor do momento produz atribuições distorcidas pelo afeto; a pausa mantém a emoção como informação sem deixá-la ditar o veredito.",
+        "Hoje só olhem a nota e anotem como se sentem em uma palavra. A análise é amanhã — com o roteiro, não com o estômago."]
+    ]
+  },
+  {
+    id:"metacognicion", ico:"🪞", nombre:"Metacognição",
+    corto:"Pensar sobre o próprio pensamento",
+    color:"#1B2027", suave:"#EDEFEE", dots:["plan","ejec","refl"],
+    paraque:"Externalizar o monitoramento com apoios breves e fixos — até que o aluno passe a se fazer sozinho as perguntas que hoje o material faz por ele. <b>O andaime se julga por como se retira.</b>",
+    acciones:[
+      ["Imprima as 3 perguntas ao pé de cada lista",
+        ["ANTES: o que eu já sei sobre isso? que estratégia vou usar? — DURANTE: está funcionando? o que eu ainda não entendo? — DEPOIS: o que eu mudaria?",
+         "Sempre as mesmas perguntas, sempre no mesmo lugar, resposta de uma linha.",
+         "Não corrija com nota: revise só se existem."],
+        "O prompt faz a pergunta que o especialista se faz sozinho. Por ser breve e idêntico, não compete com o conteúdo pela memória de trabalho.",
+        null],
+      ["Faça prever a nota antes de entregar a prova",
+        ["Última linha de cada prova: \"que nota você acha que vai tirar?\".",
+         "Ao devolvê-la, cada aluno anota previsão vs. resultado em uma tabela pessoal que se acumula ao longo do semestre.",
+         "Uma vez por mês, 10 minutos de aula: minha diferença está diminuindo? tendo a superestimar ou subestimar? em que tipo de conteúdo?"],
+        "A calibração quase nunca melhora sozinha: precisa que a diferença entre julgamento e desempenho fique visível, mensurável e recorrente.",
+        null],
+      ["Dê a aula sobre sinais confiáveis",
+        ["Uma aula explícita: sinais ENGANOSOS (fluência ao reler, \"isso me soa familiar\", entender a explicação de outra pessoa) vs. sinais VÁLIDOS (recuperar sem ajuda, explicar com minhas palavras, resolver um problema novo).",
+         "Instale o semáforo de domínio: verde = expliquei sem olhar / amarelo = entendo quando leio / vermelho = me soa familiar.",
+         "Regra operacional para antes de cada prova: só conta como estudado o que está verde."],
+        "O monitoramento é tão bom quanto os dados que usa: mudar o sinal muda o julgamento, e com ele todas as decisões de estudo que se seguem.",
+        "\"Me soa familiar\" ou \"consigo explicar sem olhar\"? Não são a mesma coisa — e a prova só avalia a segunda."],
+      ["Feche cada aula com três linhas",
+        ["Ticket de saída fixo: \"hoje eu aprendi… / ainda me confunde… / da próxima vez eu vou…\".",
+         "Sem nota, 90 segundos, todas as aulas.",
+         "Leia 5 ao acaso antes da aula seguinte: eles dizem o que reexplicar melhor do que qualquer prova."],
+        "Ritualiza a autorreflexão em doses que não competem com o conteúdo: frequência alta, carga mínima, hábito instalado.",
+        null],
+      ["Retire o andaime em quatro etapas",
+        ["Etapa 1: modelos e perguntas completos e impressos. Etapa 2: versão parcial (só os cabeçalhos). Etapa 3: só o lembrete verbal. Etapa 4: nada.",
+         "Critério para avançar de etapa: a maioria da turma faz isso sem que você peça.",
+         "Se ao retirar o apoio a coisa desmorona, volte uma etapa — mas nunca deixe o apoio completo como estado permanente."],
+        "O apoio permanente gera dependência e, em alunos já competentes, vira redundância que atrapalha. O objetivo é que sobre o hábito, não a ficha.",
+        null]
+    ]
+  }
+];
+
+/* =============================================================
+   Troca de vista
+============================================================= */
+const vistas = {ciclo:document.getElementById("vista-ciclo"), caja:document.getElementById("vista-caja")};
+function irA(v){
+  for(const k in vistas) vistas[k].classList.toggle("activa", k===v);
+  document.querySelectorAll(".vista-btn").forEach(b=>
+    b.setAttribute("aria-current", b.dataset.vista===v ? "true":"false"));
+  window.scrollTo({top:0,behavior:"instant"});
+}
+document.querySelectorAll("[data-vista]").forEach(b=>
+  b.addEventListener("click",()=>irA(b.dataset.vista)));
+
+/* =============================================================
+   VISTA 1 · Roda SVG + painel
+============================================================= */
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("rueda");
+const CX=260, CY=235, R=168;
+function polar(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arcPath(r,a0,a1){
+  const [x0,y0]=polar(CX,CY,r,a0),[x1,y1]=polar(CX,CY,r,a1);
+  const large=(a1-a0)%360>180?1:0;
+  return `M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1}`;
+}
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  (parent||svg).appendChild(e);return e;
+}
+const SEG=[[-52,52],[68,172],[188,292]], LBL=[0,120,240];
+const grupos=[];
+FASES.forEach((f,i)=>{
+  const g=el("g",{class:"arco",tabindex:"0",role:"button","aria-label":`Fase ${f.num}: ${f.nombre}`,style:`color:${f.hex}`});
+  el("circle",{class:"halo",cx:CX,cy:CY,r:R+34,fill:"none",stroke:"none",opacity:"0"},g);
+  el("path",{d:arcPath(R,SEG[i][0],SEG[i][1]),fill:"none",stroke:f.hex,"stroke-width":"26","stroke-linecap":"round"},g);
+  el("path",{class:"arco-hit",d:arcPath(R,SEG[i][0]-6,SEG[i][1]+6)},g);
+  const aFin=SEG[i][1]+8, [fx,fy]=polar(CX,CY,R,aFin);
+  el("path",{class:"flecha-ciclo",d:"M 0 -9 L 7 4 L -7 4 Z",transform:`translate(${fx} ${fy}) rotate(${aFin+96})`},g);
+  const [lx,ly]=polar(CX,CY,R+38,LBL[i]);
+  const t1=el("text",{class:"etq-num",x:lx,y:ly-16,"text-anchor":"middle"},g);
+  t1.textContent=`FASE ${f.num} · ${f.ingles.toUpperCase()}`;
+  const t2=el("text",{class:"etq",x:lx,y:ly+2,"text-anchor":"middle"},g);
+  t2.textContent=f.nombre;
+  g.addEventListener("click",()=>selFase(i));
+  g.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();selFase(i);}
+    if(e.key==="ArrowRight"){selFase((i+1)%3);grupos[(i+1)%3].focus();}
+    if(e.key==="ArrowLeft"){selFase((i+2)%3);grupos[(i+2)%3].focus();}
+  });
+  grupos.push(g);
+});
+const orb=el("g",{class:"orbita","aria-hidden":"true"});
+el("circle",{cx:CX,cy:CY-R,r:"5",fill:"#1B2027"},orb);
+const centroNum=el("text",{class:"centro-num",x:CX,y:CY-6,"text-anchor":"middle"});
+const centroNom=el("text",{class:"centro-nombre",x:CX,y:CY+24,"text-anchor":"middle"});
+const centroHint=el("text",{class:"centro-hint",x:CX,y:CY+46,"text-anchor":"middle"});
+
+const panel=document.getElementById("panel");
+const $=id=>document.getElementById(id);
+function itemsHTML(arr,dif=false){
+  return arr.map(x=>{
+    const [ic,t,p]=dif?["⚠",x[0],x[1]]:x;
+    return `<div class="item ${dif?'dif':''}"><div class="marca">${ic}</div><div><h4>${t}</h4><p>${p}</p></div></div>`;
+  }).join("");
+}
+function selFase(i){
+  const f=FASES[i];
+  grupos.forEach((g,j)=>g.classList.toggle("activa",j===i));
+  centroNum.textContent=f.num; centroNom.textContent=f.nombre;
+  centroNum.setAttribute("fill",f.hex); centroNom.setAttribute("fill",f.hex);
+  centroHint.textContent=i===2?"↻ volta para a fase 1":"→ segue para a fase "+(i+2);
+  panel.style.setProperty("--fase-color",f.hex);
+  panel.style.setProperty("--fase-suave",f.suave);
+  $("p-tag").textContent=`Fase ${f.num} de 3 · ${f.ingles}`;
+  $("p-titulo").textContent=f.nombre;
+  $("p-def").textContent=f.def;
+  $("p-sub").innerHTML=`<span class="rotulo">Subprocessos do modelo</span>`+
+    f.sub.map(s=>`<span class="chip" title="${s[1]}"><b>·</b> ${s[0]}</span>`).join("");
+  $("cuerpo-pr").innerHTML=itemsHTML(f.practicas)+`<div class="puente"><b>Encadeamento:</b> ${f.puente}</div>`;
+  $("cuerpo-pm").innerHTML=itemsHTML(f.mentales);
+  $("cuerpo-df").innerHTML=itemsHTML(f.dificultades,true);
+}
+const tabs=[["tab-pr","cuerpo-pr"],["tab-pm","cuerpo-pm"],["tab-df","cuerpo-df"]];
+tabs.forEach(([tid,cid])=>{
+  $(tid).addEventListener("click",()=>{
+    tabs.forEach(([t,c])=>{
+      $(t).setAttribute("aria-selected",t===tid?"true":"false");
+      $(c).hidden=c!==cid;
+    });
+  });
+});
+selFase(0);
+
+/* =============================================================
+   VISTA 2 · Menu mestre-detalhe
+============================================================= */
+const menu=$("menu-htas");
+HTAS.forEach((h,i)=>{
+  const b=document.createElement("button");
+  b.className="hta-btn";
+  b.style.setProperty("--h-color",h.color);
+  b.style.setProperty("--h-suave",h.suave);
+  b.setAttribute("aria-current","false");
+  b.innerHTML=`<span class="hta-ico">${h.ico}</span><span><span class="t">${h.nombre}</span><br><span class="s">${h.corto}</span></span>`;
+  b.addEventListener("click",()=>selHta(i,true));
+  menu.appendChild(b);
+});
+const dotClase={plan:"d-plan",ejec:"d-ejec",refl:"d-refl"};
+let htaAct=0;
+function selHta(i,scroll){
+  htaAct=i;
+  const h=HTAS[i];
+  [...menu.children].forEach((b,j)=>b.setAttribute("aria-current",j===i?"true":"false"));
+  const p=$("hta-panel");
+  p.style.setProperty("--h-color",h.color);
+  p.style.setProperty("--h-suave",h.suave);
+  $("h-mini").textContent=`Ferramenta ${i+1} de ${HTAS.length}`;
+  $("h-dots").innerHTML=h.dots.map(d=>`<i class="${dotClase[d]}"></i>`).join("");
+  $("h-titulo").textContent=h.nombre;
+  $("h-paraque").innerHTML=h.paraque;
+  $("h-pasos").innerHTML=h.acciones.map((a,n)=>{
+    const [tit,hacer,porque,frase]=a;
+    return `<div class="paso-acc">
+      <div class="n">${n+1}</div>
+      <div>
+        <h5>${tit}</h5>
+        <ul class="hacer">${hacer.map(x=>`<li>${x}</li>`).join("")}</ul>
+        <p class="porque">${porque}</p>
+        ${frase?`<p class="frase">"${frase}"</p>`:""}
+      </div>
+    </div>`;
+  }).join("");
+  $("h-prev").disabled=i===0;
+  $("h-next").disabled=i===HTAS.length-1;
+  $("h-pos").textContent=`${i+1} / ${HTAS.length}`;
+  if(scroll && window.innerWidth<860) p.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("h-prev").addEventListener("click",()=>selHta(Math.max(0,htaAct-1),true));
+$("h-next").addEventListener("click",()=>selHta(Math.min(HTAS.length-1,htaAct+1),true));
+selHta(0,false);
+</script>
+</body>
+</html>

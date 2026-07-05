@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciência Cognitiva no Ensino — xdG lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#F3F5F4;
+    --tinta:#1B2027;
+    --tinta-suave:#4A5158;
+    --linea:#D3D8D8;
+    --card:#FFFFFF;
+    --plan:#0E7C7B;   --plan-suave:#E3F1F0;
+    --ejec:#C97B0A;   --ejec-suave:#F8EEDD;
+    --radio:16px;
+    --sombra:0 1px 2px rgba(27,32,39,.05),0 10px 28px rgba(27,32,39,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--papel);color:var(--tinta);
+    font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+    font-size:17px;line-height:1.55;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+
+  header{padding:64px 0 8px}
+  .kicker{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--tinta-suave);font-weight:600;margin-bottom:10px;
+  }
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:700;font-size:clamp(28px,4vw,40px);
+    line-height:1.15;letter-spacing:-.01em;max-width:20ch;
+  }
+  .bajada{
+    margin-top:14px;color:var(--tinta-suave);font-size:16px;
+    max-width:60ch;
+  }
+
+  main{padding:36px 0 70px}
+  .grid{
+    display:grid;grid-template-columns:1fr;gap:16px;
+  }
+  @media (min-width:680px){
+    .grid{grid-template-columns:1fr 1fr}
+  }
+  .card{
+    background:var(--card);border:1px solid var(--linea);
+    border-radius:var(--radio);box-shadow:var(--sombra);
+    padding:26px 26px 22px;
+    display:flex;flex-direction:column;gap:12px;
+    text-decoration:none;color:inherit;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(27,32,39,.08),0 16px 34px rgba(27,32,39,.12)}
+  .card .tag{
+    align-self:flex-start;
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    border-radius:999px;padding:4px 12px;
+  }
+  .card.a .tag{color:var(--plan);background:var(--plan-suave)}
+  .card.b .tag{color:var(--ejec);background:var(--ejec-suave)}
+  .card h2{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:700;font-size:21px;line-height:1.25;
+  }
+  .card p{color:var(--tinta-suave);font-size:14.5px;line-height:1.5}
+  .card .ir{
+    margin-top:auto;padding-top:6px;
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:600;font-size:13.5px;
+    display:flex;align-items:center;gap:6px;color:var(--tinta);
+  }
+  .card:hover .ir{gap:10px}
+  .card .ir svg{width:14px;height:14px;stroke:currentColor;transition:transform .15s}
+
+  footer{
+    padding:0 0 48px;color:var(--tinta-suave);font-size:12.5px;
+  }
+  footer a{color:inherit}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">xdG lab · Ciência cognitiva aplicada ao ensino</div>
+    <h1>Ciência cognitiva no ensino</h1>
+    <p class="bajada">Duas ferramentas interativas para pensar a prática docente a partir da ciência cognitiva: como se autorregula quem aprende, e como se desenha um material para não sobrecarregar quem olha.</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <a class="card a" href="autorregulacao.html">
+        <span class="tag">Autorregulação</span>
+        <h2>Autorregulação da aprendizagem — Zimmerman</h2>
+        <p>O ciclo planejamento → execução → autorreflexão explicado e transformado em caixa de ferramentas: seis linhas de intervenção com ações concretas, o que dizer em sala e o porquê cognitivo de cada uma.</p>
+        <span class="ir">Abrir ferramenta
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="card b" href="design-instrucional.html">
+        <span class="tag">Design instrucional</span>
+        <h2>Fatores cognitivos no design instrucional</h2>
+        <p>Seis princípios de carga cognitiva e aprendizagem multimídia, cada um mostrado em duas versões do mesmo conteúdo — uma que atrapalha o processamento e outra que o alivia.</p>
+        <span class="ir">Abrir ferramenta
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </div>
+  </main>
+
+  <footer>xdG lab · material de apoio docente, uso livre em sala de aula.</footer>
+</div>
+
+</body>
+</html>
