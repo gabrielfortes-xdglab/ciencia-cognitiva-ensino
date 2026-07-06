@@ -322,7 +322,9 @@
   .nav:hover{border-color:var(--tinta)}
   .nav:disabled{opacity:.35;cursor:default}
   .nav:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
-  .puntos{display:flex;gap:7px;margin:0 6px}
+  .puntos{display:flex;gap:7px;margin:0 6px;align-items:center}
+  .puntos .grupo{display:flex;gap:7px;padding:0 8px;border-right:1px solid var(--linea)}
+  .puntos .grupo:last-child{border-right:none}
   .pt{width:9px;height:9px;border-radius:50%;background:var(--linea);border:none;cursor:pointer;padding:0}
   .pt[aria-current="true"]{background:var(--tinta);transform:scale(1.25)}
   .pt:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
@@ -1146,12 +1148,28 @@ const puntos=document.getElementById("puntos");
 const cnt=document.getElementById("cnt");
 let i=0;
 
+/* agrupa os pontos por seção temática — evita 18 bolinhas idênticas em fileira (Lei de Miller) */
+const SECOES=[
+  {nome:"Introdução", ate:0},
+  {nome:"6 princípios", ate:7},
+  {nome:"Aplicação", ate:10},
+  {nome:"Segundo ato", ate:16},
+  {nome:"Fechamento", ate:17}
+];
+let grupoAtual=null, secaoIdx=0;
 slides.forEach((s,n)=>{
+  if(!grupoAtual || n>SECOES[secaoIdx].ate){
+    if(n>SECOES[secaoIdx].ate) secaoIdx++;
+    grupoAtual=document.createElement("div");
+    grupoAtual.className="grupo";
+    grupoAtual.setAttribute("aria-label",SECOES[secaoIdx].nome);
+    puntos.appendChild(grupoAtual);
+  }
   const b=document.createElement("button");
   b.className="pt"; b.setAttribute("role","tab");
-  b.setAttribute("aria-label",s.dataset.titulo);
+  b.setAttribute("aria-label",SECOES[secaoIdx].nome+": "+s.dataset.titulo);
   b.addEventListener("click",()=>ir(n));
-  puntos.appendChild(b);
+  grupoAtual.appendChild(b);
 });
 
 function ir(n){
@@ -1160,7 +1178,7 @@ function ir(n){
     s.classList.toggle("activa",k===n);
     s.classList.toggle("previa",k<n);
   });
-  [...puntos.children].forEach((p,k)=>p.setAttribute("aria-current",k===n?"true":"false"));
+  [...puntos.querySelectorAll(".pt")].forEach((p,k)=>p.setAttribute("aria-current",k===n?"true":"false"));
   document.getElementById("prev").disabled=n===0;
   document.getElementById("next").disabled=n===slides.length-1;
   cnt.textContent=`${n+1} / ${slides.length} · ${slides[n].dataset.titulo}`;
